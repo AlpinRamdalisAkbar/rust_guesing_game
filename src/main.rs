@@ -96,7 +96,7 @@ fn main() {
         let scored = guessed_loop(rounds, range);
         println!("The current score is {} for user {}", scored.to_string().green(), scores.name.bright_cyan());
         scores.add_count(scored);
-        next = repeat_game();
+        next = continue_game();
     }
 
     println!("The total score is {} for user {}", scores.count.to_string().green(), scores.name.bright_cyan());
@@ -113,8 +113,8 @@ fn take_input_text() -> String {
 }
 
 fn hint_message(rand: u32, numb_range: u32) {
-    let is_even  =  rand % 2 == 0;
-    let is_prime = is_prime(rand);
+    let even  =  rand % 2 == 0;
+    let prime = is_prime(rand);
 
     let range = if rand <= numb_range / 2 {
         "in the lower half of"
@@ -122,8 +122,8 @@ fn hint_message(rand: u32, numb_range: u32) {
         "in the upper half of"
     };
 
-    let parity = if is_even { "even" } else { "odd" };
-    let prime = if is_prime { "prime" } else { "not prime" };
+    let parity = if even { "even" } else { "odd" };
+    let prime = if prime { "prime" } else { "not prime" };
 
     println!("HINT!: The number is {parity}, {prime}, and {range} {numb_range}!");
 }
@@ -157,7 +157,7 @@ fn take_input_num() -> Option<u32> {
 }
 
 
-fn repeat_game() -> bool {
+fn continue_game() -> bool {
     loop {
         show_prompt("Continue? (y/n): ");
 

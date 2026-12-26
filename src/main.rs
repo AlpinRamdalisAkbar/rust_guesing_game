@@ -100,8 +100,7 @@ fn main() {
     }
 
     println!("The total score is {} for user {}", scores.count.to_string().green(), scores.name.bright_cyan());
-    println!("{} {}","Merry Christmas".bright_red(), scores.name.green());
-    println!("Good night ");
+    println!("Thank you for playing!!");
 }
 
 fn take_input_text() -> String {

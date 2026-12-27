@@ -51,9 +51,9 @@ impl Difficulty {
 }
 
 impl Score {
-    pub fn new(names: String, count: u32) -> Self {
+    pub fn new(name: String, count: u32) -> Self {
         Self {
-            name: names,
+            name: name,
             count: count,
         }
     }

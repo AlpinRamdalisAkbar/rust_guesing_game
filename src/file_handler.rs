@@ -3,7 +3,7 @@ use std::{
     io::{self, BufRead, BufReader, Write},
 };
 
-use crate::Score;
+use crate::data::Score;
 
 pub fn write_file(name: &str, point: u32) -> io::Result<()> {
     let mut file = OpenOptions::new()

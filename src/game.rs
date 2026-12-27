@@ -34,17 +34,22 @@ pub fn play_game() {
 
     let rounds: u32 = difficulty.rounds();
     let range: u32 = difficulty.range();
+    let mut games_played: u32 = 0;
+    let mut accurancy: f32;
 
     loop {
-        let scored = guessed_loop(rounds, range);
+        let (scored, total_guess) = guessed_loop(rounds, range);
         println!("The current score is {} for user {}", scored.to_string().green(), scores.name.bright_cyan());
         scores.add_count(scored);
+        games_played += 1;
+        accurancy = statistic(total_guess, scored);
         if !continue_game() {
             break;
         };
     }
 
-    println!("The total score is {} for user {}", scores.count.to_string().green(), scores.name.bright_cyan());
+    println!("The total score is {} for user {}, games played {} times", scores.count.to_string().green(), scores.name.bright_cyan(), games_played.to_string().yellow());
+    println!("Accuracy: {:.2}%", accurancy);
     println!("Thank you for playing!!");
 
     match write_file(&scores.name, scores.count) {
@@ -53,10 +58,17 @@ pub fn play_game() {
     }
 }
 
+fn statistic(total_guess: u32, score: u32) -> f32{
+    let accuracy: f32 = (score as f32/ total_guess as f32) * 100 as f32;
+    return accuracy;
+}
 
-pub fn guessed_loop(game_turn: u32, numb_range: u32) -> u32 {
+
+pub fn guessed_loop(game_turn: u32, numb_range: u32) -> (u32, u32) {
     let mut rng = rand::rng();
     let mut scored: u32 = 0;
+    let mut total_guess: u32 = 0;
+
     println!("You choose {} round", game_turn.to_string().bright_yellow());
     for i in 1..=game_turn {
         println!("round {}/{}", i.to_string().bright_yellow(), game_turn.to_string().bright_yellow());
@@ -64,6 +76,7 @@ pub fn guessed_loop(game_turn: u32, numb_range: u32) -> u32 {
         let random_number = rng.random_range(1..=numb_range);
         hint_message(random_number, numb_range);
 
+        println!("the random number is {random_number}");
         let guess = loop {
             show_prompt("Enter your guess: ");
             if let Some(number) = take_input_num() {
@@ -78,7 +91,9 @@ pub fn guessed_loop(game_turn: u32, numb_range: u32) -> u32 {
             println!("{}, the Correct answer is {}", "Wrong".red(), random_number.to_string().green())
         }
 
-         thread::sleep(Duration::from_millis(500));
+        total_guess += 1;
+
+        thread::sleep(Duration::from_millis(500));
     }
-    scored
+    (scored, total_guess)
 }

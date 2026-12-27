@@ -3,7 +3,7 @@ mod file_handler;
 mod ui_handler;
 mod game;
 
-use data::{Score,Mode};
+use data::Mode;
 use ui_handler::{
     show_prompt,
     take_input_text,

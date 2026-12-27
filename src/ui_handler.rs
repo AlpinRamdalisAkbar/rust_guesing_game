@@ -61,6 +61,23 @@ pub fn display_scoreboard() -> io::Result<()> {
     Ok(())
 }
 
+pub fn continue_game() -> bool {
+    loop {
+        show_prompt("Continue? (y/n): ");
+
+        let mut input: String = String::new();
+        io::stdin()
+            .read_line(&mut input)
+            .expect("Failed to read line");
+
+        match input.trim().to_lowercase().as_str() {
+            "y" | "yes" => return true,
+            "n" | "no" => return false,
+            _ => println!("Invalid input, please input (y/n)."),
+        }
+    }
+}
+
 pub fn take_input_text() -> String {
     let mut input = String::new();
     io::stdin()

@@ -1,117 +1,164 @@
-# 🎯 Number Guessing Game
+# 🎯 Rust Number Guessing Game
 
-A simple command-line number guessing game built with **Rust**. Test your ability to guess randomly generated numbers using hints about their properties, including parity (even or odd), primality (prime or not prime), and numerical range.
+A simple command-line number guessing game built with **Rust**. Test your guessing skills across different difficulty levels, receive hints about the secret number, and compete for a place on the leaderboard!
 
 ## ✨ Features
 
 - **Four Difficulty Levels** – Choose between Easy, Medium, Hard, and Insane.
 - **Random Number Generation** – Each round generates a random number within the selected difficulty's range.
-- **Hint System** – Receive three hints before making your guess:
-  - Whether the number is even or odd.
-  - Whether the number is prime or not prime.
-  - Whether the number is in the lower or upper half of the range.
-- **Scoring System** – Earn one point for every correct guess.
-- **Multiple Games** – Play multiple sessions without restarting the application.
-- **Colored Terminal Output** – Different colors make game information easier to distinguish.
+- **Number Hints** – Receive hints about whether the secret number is:
+  - Even or odd.
+  - Prime or not prime.
+  - In the lower or upper half of the number range.
+- **Score Tracking** – Earn points for every correct guess.
+- **Persistent Scoreboard** – Your scores are saved in `scoreboard.txt`, so they remain available between sessions.
+- **Top 10 Leaderboard** – View the ten highest scores.
+- **Colored Terminal Output** – Different colors make the game more interactive and readable.
 
 ## 🎮 Difficulty Levels
 
-| Difficulty | Rounds | Number Range |
+| Difficulty | Number Range | Rounds |
 |:---|:---:|:---:|
-| 🟢 Easy | 5 | 1–100 |
-| 🟡 Medium | 10 | 1–200 |
-| 🔵 Hard | 15 | 1–300 |
-| 🔴 Insane | 20 | 1–400 |
+| 🟢 Easy | 1–100 | 5 |
+| 🟡 Medium | 1–200 | 10 |
+| 🔵 Hard | 1–300 | 15 |
+| 🔴 Insane | 1–400 | 20 |
 
-## 🛠️ Requirements
+The higher the difficulty, the larger the number range and the more rounds you must complete.
 
-- [Rust](https://www.rust-lang.org/tools/install) (latest stable version recommended)
+## 🚀 Getting Started
+
+### Prerequisites
+
+Make sure you have installed:
+
+- [Rust](https://www.rust-lang.org/tools/install)
 - Cargo (included with Rust)
 
-## 📦 Installation
+### Installation
 
-**1. Clone the repository**
+1. Clone this repository:
 
-```bash
-git clone https://github.com/AlpinRamdalisAkbar/rust_guesing_game.git
-```
+   ```bash
+   git clone https://github.com/AlpinRamdalisAkbar/rust_guesing_game.git
+   ```
 
-**2. Navigate to the project directory**
+2. Navigate to the project directory:
 
-```bash
-cd YOUR_REPOSITORY
-```
+   ```bash
+   cd your-repository
+   ```
 
-**3. Build and run the project**
+3. Build and run the project:
 
-```bash
-cargo run
-```
-
-Alternatively, build an optimized executable:
-
-```bash
-cargo build --release
-```
+   ```bash
+   cargo run
+   ```
 
 ## 🕹️ How to Play
 
-**1. Enter your name**
+### 1. Choose a Game Mode
 
-The game will first ask you to enter your name.
-
-**2. Choose a difficulty**
-
-Select one of the four available difficulty levels:
+When you start the application, you will see the main menu:
 
 ```text
-Easy / Medium / Hard / Insane
+Welcome to guessing game
+choose mode (score/play/exit):
 ```
 
-**3. Guess the number**
+Available options:
 
-The game generates a random number and provides three hints.
+- `play` – Start a new game.
+- `score` – View the top 10 leaderboard.
+- `exit` – Exit the application.
+
+### 2. Enter Your Name
+
+If you choose `play`, enter your name to register your score.
+
+### 3. Select Your Difficulty
+
+Choose one of the available difficulty levels:
+
+```text
+Choose your difficulty (Easy/Medium/Hard/Insane):
+```
+
+### 4. Guess the Number
+
+The game will generate a random number and provide three hints:
+
+- Whether the number is even or odd.
+- Whether the number is prime.
+- Whether the number is in the lower or upper half of the range.
 
 For example:
 
 ```text
 HINT!: The number is odd, prime, and in the lower half of 100!
-
-Enter your guess: 37
-Correct!
+Enter your guess:
 ```
 
-**4. Earn points**
+Enter a positive integer and try to guess the correct number.
 
-You receive one point for every correct guess. At the end of each game session, your current score will be displayed.
+You earn **1 point for each correct guess**.
 
-**5. Play again**
+### 5. Continue Playing
 
-Choose whether to continue playing or finish the game.
+After completing all rounds, you can choose whether to play another set of rounds.
 
-Your scores from multiple sessions will accumulate into your final score.
+```text
+Continue? (y/n):
+```
 
-## 📚 Dependencies
+- `y` – Play another set of rounds using the same difficulty.
+- `n` – Finish the game and save your total score.
 
-This project uses the following Rust crates:
+### 6. View the Leaderboard
 
-- [colored](https://crates.io/crates/colored) – Adds colored output to the terminal.
-- [rand](https://crates.io/crates/rand) – Generates random numbers.
+Choose `score` from the main menu to see the top 10 players, sorted by their total scores.
 
-## 🧠 What I Learned
+Example:
 
-This project was built as a Rust learning exercise and helped me practise:
+```text
+===== TOP 10 SCORES =====
+1. Alice : 15
+2. Bob : 12
+3. Charlie : 10
+```
 
-- Enums and pattern matching (`match`).
-- Structs and methods.
-- Ownership and borrowing.
-- Mutable references (`&mut`).
-- Option types (`Option<T>`).
-- Loops and conditional statements.
-- Random number generation.
-- User input handling.
-- Basic mathematical algorithms, including prime number checking.
+## 📁 Project Structure
 
-## 📄 License
+```text
+.
+├── Cargo.toml
+├── Cargo.lock
+├── src/
+│   └── main.rs
+└── scoreboard.txt   # Generated when scores are saved
+```
 
-This project is open-source and available under the [MIT License](LICENSE), if a LICENSE file is included in the repository.
+## 📦 Dependencies
+
+This project uses the following external crates:
+
+| Crate | Purpose |
+|:---|:---|
+| [colored](https://crates.io/crates/colored) | Adds colored terminal output. |
+| [rand](https://crates.io/crates/rand) | Generates random numbers for the guessing game. |
+
+Standard Rust libraries are also used for file handling, input/output operations, and thread sleeping.
+
+## 🛠️ Built With
+
+- **Language:** Rust
+- **Package Manager:** Cargo
+- **Interface:** Command-line interface (CLI)
+
+## 📝 License
+
+This project is open-source. Feel free to explore, modify, and learn from the code.
+
+---
+
+*Built as a Rust learning project to practice enums, structs, pattern matching, functions, random number generation, and file handling.*

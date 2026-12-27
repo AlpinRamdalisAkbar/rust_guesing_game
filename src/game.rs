@@ -35,21 +35,25 @@ pub fn play_game() {
     let rounds: u32 = difficulty.rounds();
     let range: u32 = difficulty.range();
     let mut games_played: u32 = 0;
-    let mut accurancy: f32;
+    let mut total_correct: u32 = 0;
+    let mut total_guess: u32 = 0;
+    let accuracy: f32;
 
     loop {
-        let (scored, total_guess) = guessed_loop(rounds, range);
+        let (scored, guesses) = guessed_loop(rounds, range);
         println!("The current score is {} for user {}", scored.to_string().green(), scores.name.bright_cyan());
         scores.add_count(scored);
         games_played += 1;
-        accurancy = statistic(total_guess, scored);
+        total_correct += scored;
+        total_guess += guesses;
+
         if !continue_game() {
             break;
         };
     }
-
+    accuracy = statistic(total_guess, total_correct);
     println!("The total score is {} for user {}, games played {} times", scores.count.to_string().green(), scores.name.bright_cyan(), games_played.to_string().yellow());
-    println!("Accuracy: {:.2}%", accurancy);
+    println!("Accuracy: {:.2}%", accuracy);
     println!("Thank you for playing!!");
 
     match write_file(&scores.name, scores.count) {
@@ -59,8 +63,7 @@ pub fn play_game() {
 }
 
 fn statistic(total_guess: u32, score: u32) -> f32{
-    let accuracy: f32 = (score as f32/ total_guess as f32) * 100 as f32;
-    return accuracy;
+    (score as f32 / total_guess as f32) * 100.0
 }
 
 

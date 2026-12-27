@@ -1,4 +1,4 @@
-use std::{io::{self, Write}, thread, time::Duration};
+use std::{fs::{File, OpenOptions}, io::{self, BufRead, BufReader, Write}, thread, time::Duration};
 
 
 use colored::Colorize;
@@ -10,6 +10,13 @@ enum Difficulty {
     Medium,
     Hard,
     Insane,
+}
+
+#[derive(Debug, PartialEq)]
+enum Mode {
+    Scoreboard,
+    Play,
+    Exit,
 }
 
 #[derive(Debug)]
@@ -28,6 +35,17 @@ impl Score {
 
     fn add_count(&mut self, count: u32) {
         self.count += count;
+    }
+}
+
+impl Mode {
+    fn from_str(choice: &str) -> Option<Self> {
+        match choice.trim().to_lowercase().as_str() {
+            "score" => Some(Self::Scoreboard),
+            "play" => Some(Self::Play),
+            "exit" => Some(Self::Exit),
+            _ => None,
+        }
     }
 }
 
@@ -62,45 +80,134 @@ impl Difficulty {
 }
 
 
-fn main() {
+fn main(){
+    let mut escape_game = false;
+    println!("Wellcome to guessing game");
+    while !escape_game {
+        show_prompt("choose mode (score/play/exit): ");
+        let mode: String = take_input_text();
 
-    show_prompt("Enter your name: ");
-    let name: String = take_input_text();
+        let play_mode = match Mode::from_str(&mode) {
+            Some(mode) => mode,
+            None => {
+                println!("Unknown Mode!");
+                return;
+            }
+        };
 
-    let mut scores = Score::new(name, 0);
+        match play_mode {
+            Mode::Exit => escape_game = true,
+            Mode::Scoreboard => {
+                if let Err(error) = display_scoreboard() {
+                    println!("Failed to read scoreboard: {error}");
+                }
+            }
+            Mode::Play => {
+                show_prompt("Enter your name: ");
+                let name: String = take_input_text();
 
-    let choices = format!(
-        "{}/{}/{}/{}",
-        "Easy".green(),
-        "Medium".yellow(),
-        "Hard".cyan(),
-        "Insane".red()
-    );
-    show_prompt(&format!("Choose your difficulty ({choices}): "));
+                let mut scores = Score::new(name, 0);
 
-    let diff: String = take_input_text();
+                let choices = format!(
+                    "{}/{}/{}/{}",
+                    "Easy".green(),
+                    "Medium".yellow(),
+                    "Hard".cyan(),
+                    "Insane".red()
+                );
+                show_prompt(&format!("Choose your difficulty ({choices}): "));
 
-    let difficulty = match Difficulty::from_str(&diff) {
-        Some(difficulty) => difficulty,
-        None => {
-            println!("Unknown difficulty!");
-            return;
+                let diff: String = take_input_text();
+
+                let difficulty = match Difficulty::from_str(&diff) {
+                    Some(difficulty) => difficulty,
+                    None => {
+                        println!("Unknown difficulty!");
+                        return;
+                    }
+                };
+
+                let rounds: u32 = difficulty.rounds();
+                let range: u32 = difficulty.range();
+
+                let mut next: bool = true;
+                while next {
+                    let scored = guessed_loop(rounds, range);
+                    println!("The current score is {} for user {}", scored.to_string().green(), scores.name.bright_cyan());
+                    scores.add_count(scored);
+                    next = continue_game();
+                }
+
+                println!("The total score is {} for user {}", scores.count.to_string().green(), scores.name.bright_cyan());
+                println!("Thank you for playing!!");
+
+                match write_file(&scores.name, scores.count) {
+                    Ok(()) => println!("Score saved successfully!"),
+                    Err(error) => println!("Failed to save score: {error}"),
+                }
+            }
         }
+    }
+}
+
+fn write_file(name: &str, point: u32) -> io::Result<()> {
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open("scoreboard.txt")?;
+
+    writeln!(file, "{name} : {point}")?;
+
+    Ok(())
+}
+
+fn read_file() -> io::Result<Vec<Score>> {
+    let file = match File::open("scoreboard.txt") {
+        Ok(file) => file,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return Ok(Vec::new());
+        }
+        Err(error) => return Err(error),
     };
 
-    let rounds: u32 = difficulty.rounds();
-    let range: u32 = difficulty.range();
+    let reader = BufReader::new(file);
+    let scores = reader.lines()
+        .filter_map(|line| line.ok())
+        .filter_map(|line| {
+            let (name, count) = line.split_once(" : ")?;
 
-    let mut next: bool = true;
-    while next {
-        let scored = guessed_loop(rounds, range);
-        println!("The current score is {} for user {}", scored.to_string().green(), scores.name.bright_cyan());
-        scores.add_count(scored);
-        next = continue_game();
+            Some(Score::new(
+                name.to_string(),
+                count.parse::<u32>().ok()?,
+            ))
+        })
+        .collect();
+
+    Ok(scores)
+}
+
+fn display_scoreboard() -> io::Result<()> {
+    let mut scores = read_file()?;
+
+    if scores.is_empty() {
+        println!("No scores available yet!");
+        return Ok(());
     }
 
-    println!("The total score is {} for user {}", scores.count.to_string().green(), scores.name.bright_cyan());
-    println!("Thank you for playing!!");
+    scores.sort_by(|a, b| b.count.cmp(&a.count));
+
+    println!("\n===== TOP 10 SCORES =====");
+
+    for (index, score) in scores.iter().take(10).enumerate() {
+        println!(
+            "{}. {} : {}",
+            index + 1,
+            score.name,
+            score.count
+        );
+    }
+
+    Ok(())
 }
 
 fn take_input_text() -> String {

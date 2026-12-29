@@ -33,9 +33,7 @@ fn main(){
                     println!("Failed to read scoreboard: {error}");
                 }
             }
-            Mode::Play => {
-                play_game()
-            }
+            Mode::Play => play_game()
         }
     }
 }

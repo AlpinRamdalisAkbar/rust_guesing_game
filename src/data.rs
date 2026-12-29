@@ -31,21 +31,12 @@ impl Difficulty {
         }
     }
 
-    pub fn rounds(&self) -> u32 {
+    pub fn game_setting(&self) -> (u32, u32) {
         match self {
-            Self::Easy => 5,
-            Self::Medium => 10,
-            Self::Hard => 15,
-            Self::Insane => 20
-        }
-    }
-
-    pub fn range(&self) -> u32 {
-        match self {
-            Self::Easy => 100,
-            Self::Medium => 200,
-            Self::Hard => 300,
-            Self::Insane => 400
+            Self::Easy => (5, 100),
+            Self::Medium => (10, 200),
+            Self::Hard => (15, 300),
+            Self::Insane => (20, 400)
         }
     }
 }

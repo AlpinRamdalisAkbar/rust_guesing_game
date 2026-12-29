@@ -32,12 +32,10 @@ pub fn play_game() {
         }
     };
 
-    let rounds: u32 = difficulty.rounds();
-    let range: u32 = difficulty.range();
+    let (rounds, range) = difficulty.game_setting();
     let mut games_played: u32 = 0;
     let mut total_correct: u32 = 0;
     let mut total_guess: u32 = 0;
-    let accuracy: f32;
 
     loop {
         let (scored, guesses) = guessed_loop(rounds, range);
@@ -51,7 +49,8 @@ pub fn play_game() {
             break;
         };
     }
-    accuracy = statistic(total_guess, total_correct);
+
+    let accuracy: f32 = statistic(total_guess, total_correct);
     println!("The total score is {} for user {}, games played {} times", scores.count.to_string().green(), scores.name.bright_cyan(), games_played.to_string().yellow());
     println!("Accuracy: {:.2}%", accuracy);
     println!("Thank you for playing!!");
